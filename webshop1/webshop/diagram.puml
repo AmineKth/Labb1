@@ -1,0 +1,160 @@
+@startuml
+title Webshop – Komplett Klassdiagram
+
+' =============================
+' CONTROLLERS
+' =============================
+package controller {
+  class AdminCategoryController
+  class AdminProductController
+  class AdminUserController
+  class AuthController
+  class CartController
+  class HomeController
+  class OrderController
+  class WarehouseController
+}
+
+' =============================
+' SERVICES
+' =============================
+package service {
+  class AuthService {
+    +login(username:String, password:String) : boolean
+    +logout()
+  }
+  class CartService {
+    +addToCart(productId:Long, qty:int)
+    +getCart() : List<OrderItem>
+  }
+  class CategoryService {
+    +getAll() : List<Category>
+    +create(category:Category)
+  }
+  class OrderService {
+    +getAllOrders() : List<Order>
+    +updateStatus(orderId:Long, status:String)
+  }
+  class ProductService {
+    +getAllProducts() : List<Product>
+    +getProductById(id:Long) : Product
+    +save(product:Product)
+  }
+  class UserService {
+    +findByUsername(username:String) : User
+    +getRoles(userId:Long) : List<Role>
+  }
+}
+
+' =============================
+' DAOs
+' =============================
+package dao {
+  interface CategoryDao {
+    +findAll() : List<Category>
+    +findById(id:Long) : Category
+  }
+  class CategoryDaoJdbc {
+    +findAll() : List<Category>
+    +save(category:Category)
+  }
+
+  interface ProductDao {
+    +findAll() : List<Product>
+    +findById(id:Long) : Product
+  }
+  class ProductDaoJdbc {
+    +findAll() : List<Product>
+    +save(product:Product)
+  }
+
+  interface OrderDao {
+    +findAll() : List<Order>
+    +updateStatus(orderId:Long, status:String)
+  }
+  class OrderDaoJdbc {
+    +findAll() : List<Order>
+    +create(order:Order)
+  }
+
+  interface UserDao {
+    +findByUsername(username:String) : User
+    +getRoles(userId:Long) : List<Role>
+  }
+  class UserDaoJdbc {
+    +findByUsername(username:String) : User
+    +getRoles(userId:Long) : List<Role>
+  }
+}
+
+' =============================
+' MODELS
+' =============================
+package model {
+  class Category {
+    -id : Long
+    -name : String
+  }
+  class Product {
+    -id : Long
+    -name : String
+    -price : BigDecimal
+    -categoryId : Long
+  }
+  class Order {
+    -id : Long
+    -userId : Long
+    -status : String
+  }
+  class OrderItem {
+    -id : Long
+    -orderId : Long
+    -productId : Long
+    -quantity : int
+  }
+  class User {
+    -id : Long
+    -username : String
+    -passwordHash : String
+  }
+}
+
+' =============================
+' FILTER & UTIL
+' =============================
+package filter {
+  class RoleFilter {
+    +doFilter(request, response, chain)
+  }
+}
+
+package util {
+  class Db {
+    +getConnection() : Connection
+  }
+  class OneTimeHash {
+    +hashPassword(p:String) : String
+    +verifyPassword(p:String, h:String) : boolean
+  }
+}
+
+' =============================
+' RELATIONER
+' =============================
+controller --> service
+service --> dao
+dao --> model
+
+AuthService --> UserDao
+UserService --> UserDao
+ProductService --> ProductDao
+OrderService --> OrderDao
+CategoryService --> CategoryDao
+CartService --> OrderService
+
+RoleFilter --> controller
+dao --> util.Db
+AuthService --> util.OneTimeHash
+User --> Role
+
+@enduml

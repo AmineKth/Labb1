@@ -16,9 +16,7 @@ DROP TABLE IF EXISTS users;
 DROP TABLE IF EXISTS roles;
 SET FOREIGN_KEY_CHECKS = 1;
 
--- =========================
 -- KATEGORIER
--- =========================
 CREATE TABLE categories (
                             id BIGINT NOT NULL AUTO_INCREMENT,
                             name VARCHAR(80) NOT NULL,

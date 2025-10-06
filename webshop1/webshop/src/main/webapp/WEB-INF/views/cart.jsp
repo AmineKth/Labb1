@@ -53,13 +53,11 @@ Förslag till vidareutveckling
 <!-- Hämta varukorgen från sessionen -->
 <c:set var="cart" value="${sessionScope.cart}" />
 
-<!-- Om korgen är tom -->
 <c:if test="${empty cart}">
     <p>Varukorgen är tom.</p>
     <p><a href="${pageContext.request.contextPath}/home">Tillbaka till butiken</a></p>
 </c:if>
 
-<!-- Om korgen innehåller produkter -->
 <c:if test="${not empty cart}">
     <table border="1" cellpadding="6" cellspacing="0">
         <tr>
@@ -72,10 +70,8 @@ Förslag till vidareutveckling
 
         <c:forEach var="ci" items="${cart}">
             <tr>
-                <!-- Produktnamn -->
                 <td><c:out value="${ci.product.name}"/></td>
 
-                <!-- Uppdatera antal -->
                 <td>
                     <form method="post" action="${pageContext.request.contextPath}/cart/update">
                         <input type="hidden" name="productId" value="${ci.product.id}">
@@ -84,13 +80,10 @@ Förslag till vidareutveckling
                     </form>
                 </td>
 
-                <!-- Enhetspris -->
                 <td>${ci.product.price}</td>
 
-                <!-- Radens totalsumma: pris × antal -->
                 <td>${ci.product.price * ci.qty}</td>
 
-                <!-- Ta bort produkt -->
                 <td>
                     <form method="post" action="${pageContext.request.contextPath}/cart/remove">
                         <input type="hidden" name="productId" value="${ci.product.id}">
@@ -101,13 +94,11 @@ Förslag till vidareutveckling
         </c:forEach>
     </table>
 
-    <!-- Delsumma (beräknad i CartService och satt som "total" av controllern) -->
     <p><strong>Delsumma:</strong> ${total}</p>
 
     <p>
         <a href="${pageContext.request.contextPath}/home">Fortsätt handla</a>
         &nbsp;|&nbsp;
-        <!-- Lägg beställning: OrderController → OrderService (transaktion) -->
     <form method="post" action="${pageContext.request.contextPath}/orders/place" style="display:inline">
         <button type="submit">Lägg beställning</button>
     </form>

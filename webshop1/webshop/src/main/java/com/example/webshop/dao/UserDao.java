@@ -11,7 +11,6 @@ public interface UserDao {
     User findById(Long id) throws SQLException;
     Long create(User u) throws SQLException;
 
-    // om passwordHash är null, ändra inte lösenordet
     void update(User u) throws SQLException;
 
     void delete(Long id) throws SQLException;

@@ -21,7 +21,6 @@
     <p>Fullständigt namn: <input type="text" name="fullName" value="${u.fullName}" required></p>
     <p>E-post: <input type="email" name="email" value="${u.email}" required></p>
 
-    <!-- Lösenord: obligatoriskt vid ny användare; lämnas tomt vid redigering för att behålla det gamla -->
     <p>Lösenord: <input type="password" name="password" <c:if test="${empty u}">required</c:if>></p>
 
     <p>Aktiv: <input type="checkbox" name="active" <c:if test="${empty u || u.active}">checked</c:if>></p>
