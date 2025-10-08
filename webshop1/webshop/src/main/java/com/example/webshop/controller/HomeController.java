@@ -24,8 +24,10 @@ public class HomeController extends HttpServlet {
             List<Product> products = productService.listActive();
             req.setAttribute("products", products);
             req.getRequestDispatcher("/WEB-INF/views/home.jsp").forward(req, resp);
-        } catch (SQLException e) {
-            throw new ServletException(e);
+        } catch (com.example.webshop.error.WebshopException e) {
+            resp.setStatus(e.status());
+            req.setAttribute("error", e.getMessage());
+            req.getRequestDispatcher("/WEB-INF/views/error.jsp").forward(req, resp);
         }
     }
 }

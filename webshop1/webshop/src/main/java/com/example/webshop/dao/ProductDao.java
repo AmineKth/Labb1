@@ -7,14 +7,14 @@ import java.sql.SQLException;
 import java.util.List;
 
 public interface ProductDao {
-    List<Product> findAllActive() throws SQLException;
-    Product findById(Long id) throws SQLException;
+    List<Product> findAllActive();
+    Product findById(Long id);
 
     // För admin:
-    List<Product> findAll() throws SQLException;
-    Long create(Product p) throws SQLException;
-    void update(Product p) throws SQLException;
-    void delete(Long id) throws SQLException;
+    List<Product> findAll();
+    Long create(Product p);
+    void update(Product p);
+    void delete(Long id);
 
-    void updateStock(Connection tx, Long productId, int delta) throws SQLException;
+    void updateStock(Connection tx, Long productId, int delta);
 }

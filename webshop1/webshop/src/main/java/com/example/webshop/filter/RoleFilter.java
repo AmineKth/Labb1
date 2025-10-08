@@ -1,6 +1,5 @@
 package com.example.webshop.filter;
 
-import com.example.webshop.model.User;
 import jakarta.servlet.*;
 import jakarta.servlet.http.*;
 import java.io.IOException;
@@ -21,21 +20,31 @@ public class RoleFilter implements Filter {
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
             throws IOException, ServletException {
 
-        HttpServletRequest r = (HttpServletRequest) request;
-        HttpServletResponse s = (HttpServletResponse) response;
-        HttpSession session = r.getSession(false);
+        HttpServletRequest req = (HttpServletRequest) request;
+        HttpServletResponse resp = (HttpServletResponse) response;
+
+        HttpSession session = req.getSession(false);
 
         // 1. Ingen session → omdirigera till inloggningssidan
-        if (session == null) {
-            s.sendRedirect(r.getContextPath() + "/login");
+        if (session == null || session.getAttribute("user") == null) {
+            req.getSession(true).setAttribute("flash", "Vänligen logga in först.");
+            resp.sendRedirect(req.getContextPath() + "/login");
             return;
         }
 
         // 2. Rollkontroll
         List<String> roles = (List<String>) session.getAttribute("roles");
-        if (roles == null || requiredRole == null || !roles.contains(requiredRole)) {
-            s.sendError(HttpServletResponse.SC_FORBIDDEN); // 403
-            return;
+        if (requiredRole != null) {
+            if (roles == null || !roles.contains(requiredRole)) {
+                // sätt felmeddelande i request
+                req.setAttribute("errorTitle", "Åtkomst nekad");
+                req.setAttribute("errorMessage", "Du saknar behörighet (" + requiredRole + ").");
+                req.setAttribute("statusCode", 403);
+
+                // rendera error.jsp (i /WEB-INF/views/error.jsp)
+                req.getRequestDispatcher("/WEB-INF/views/error.jsp").forward(req, resp);
+                return;
+            }
         }
 
         // 3. Användaren har rätt roll → fortsätt kedjan

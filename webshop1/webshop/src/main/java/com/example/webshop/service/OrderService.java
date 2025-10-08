@@ -4,6 +4,7 @@ import com.example.webshop.dao.OrderDao;
 import com.example.webshop.dao.OrderDaoJdbc;
 import com.example.webshop.dao.ProductDao;
 import com.example.webshop.dao.ProductDaoJdbc;
+import com.example.webshop.error.WebshopException;
 import com.example.webshop.model.Order;
 import com.example.webshop.model.OrderItem;
 import com.example.webshop.model.Product;
@@ -11,7 +12,6 @@ import com.example.webshop.util.Db;
 
 import java.math.BigDecimal;
 import java.sql.Connection;
-import java.sql.SQLException;
 import java.util.List;
 
 public class OrderService {
@@ -20,53 +20,71 @@ public class OrderService {
     private final ProductDao productDao = new ProductDaoJdbc();
     private final CartService cartService = new CartService();
 
-
-    public Long placeOrder(Long userId, List<CartService.CartItem> cart) throws SQLException {
-        if (cart == null || cart.isEmpty()) throw new SQLException("Kundvagnen är tom");
+    public Long placeOrder(Long userId, List<CartService.CartItem> cart) {
+        if (cart == null || cart.isEmpty())
+            throw new WebshopException.Validation("Kundvagnen är tom.");
 
         try (Connection tx = Db.get()) {
             tx.setAutoCommit(false);
             try {
-                // 1) kontrollera lager och aktiv status (senaste data)
+                BigDecimal totalFromDb = BigDecimal.ZERO;
+
                 for (CartService.CartItem ci : cart) {
-                    Product p = productDao.findById(ci.getProduct().getId());
+                    Long productId = ci.product().getId();
+                    int qty = ci.qty();
+
+                    Product p = productDao.findById(productId);
                     if (p == null || !p.isActive())
-                        throw new SQLException("Produkten hittades inte: " + ci.getProduct().getId());
-                    if (p.getStock() < ci.getQty())
-                        throw new SQLException("Otillräckligt lager: " + p.getName());
+                        throw new WebshopException.NotFound("Produkten hittades inte: " + productId);
+                    if (qty <= 0)
+                        throw new WebshopException.Validation("Ogiltig kvantitet för produkt: " + p.getName());
+                    if (p.getStock() < qty)
+                        throw new WebshopException.Validation("Otillräckligt lager: " + p.getName());
+
+                    totalFromDb = totalFromDb.add(p.getPrice().multiply(BigDecimal.valueOf(qty)));
                 }
 
-                // 2) skapa orderhuvud
-                BigDecimal total = cartService.calcTotal(cart);
                 Order order = new Order();
                 order.setUserId(userId);
                 order.setStatus("CREATED");
-                order.setTotal(total);
+                order.setTotal(totalFromDb);
+
                 Long orderId = orderDao.createOrder(tx, order);
 
-                // 3) orderrader + lagerminskning
                 for (CartService.CartItem ci : cart) {
+                    Long productId = ci.product().getId();
+                    int qty = ci.qty();
+
+                    Product p = productDao.findById(productId);
+                    if (p == null || !p.isActive())
+                        throw new WebshopException.NotFound("Produkten hittades inte: " + productId);
+
                     OrderItem it = new OrderItem();
                     it.setOrderId(orderId);
-                    it.setProductId(ci.getProduct().getId());
-                    it.setQuantity(ci.getQty());
-                    it.setUnitPrice(ci.getProduct().getPrice());
+                    it.setProductId(productId);
+                    it.setQuantity(qty);
+                    it.setUnitPrice(p.getPrice());
                     orderDao.addItem(tx, orderId, it);
 
-                    // lager: negativ delta → minska
-                    productDao.updateStock(tx, ci.getProduct().getId(), -ci.getQty());
+                    productDao.updateStock(tx, productId, -qty);
                 }
 
                 tx.commit();
                 return orderId;
 
-            } catch (Exception e) {
+            } catch (RuntimeException re) {
                 tx.rollback();
-                if (e instanceof SQLException) throw (SQLException) e;
-                throw new SQLException(e);
+                throw re;
+            } catch (Exception ex) {
+                tx.rollback();
+                throw new WebshopException.DataAccess("Okänt fel vid beställning.", ex);
             } finally {
                 tx.setAutoCommit(true);
             }
+        } catch (WebshopException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new WebshopException.DataAccess("Kunde inte öppna transaktion.", e);
         }
     }
 }

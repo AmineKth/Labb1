@@ -9,24 +9,18 @@ import java.util.List;
 public class CartService {
 
 
-    public static class CartItem {
-        private Product product;
-        private int qty;
-
-        /** Produkt i kundvagnen. */
-        public Product getProduct() { return product; }
-
-        public void setProduct(Product product) { this.product = product; }
-
-        /** Antal av produkten. */
-        public int getQty() { return qty; }
-
-        public void setQty(int qty) { this.qty = qty; }
+    public record CartItem(Product product, int qty) {
+        public CartItem {
+            if (product == null) throw new IllegalArgumentException("Produkten får inte vara null.");
+            if (qty < 0) throw new IllegalArgumentException("Ogiltig kvantitet.");
+        }
+        public BigDecimal lineTotal() {
+            return product.getPrice().multiply(BigDecimal.valueOf(qty));
+        }
     }
 
-
+    @SuppressWarnings("unchecked")
     public List<CartItem> getOrCreateCart(jakarta.servlet.http.HttpSession session) {
-        @SuppressWarnings("unchecked")
         List<CartItem> cart = (List<CartItem>) session.getAttribute("cart");
         if (cart == null) {
             cart = new ArrayList<>();
@@ -38,8 +32,7 @@ public class CartService {
     public BigDecimal calcTotal(List<CartItem> cart) {
         BigDecimal total = BigDecimal.ZERO;
         for (CartItem ci : cart) {
-            total = total.add(ci.getProduct().getPrice()
-                    .multiply(BigDecimal.valueOf(ci.getQty())));
+            total = total.add(ci.lineTotal());
         }
         return total;
     }

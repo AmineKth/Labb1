@@ -5,9 +5,9 @@ import java.sql.SQLException;
 import java.util.List;
 
 public interface CategoryDao {
-    List<Category> findAll() throws SQLException;
-    Category findById(Long id) throws SQLException;
-    Long create(Category c) throws SQLException;
-    void update(Category c) throws SQLException;
-    void delete(Long id) throws SQLException;
+    List<Category> findAll();
+    Category findById(Long id);
+    Long create(Category c);
+    void update(Category c);
+    void delete(Long id);
 }

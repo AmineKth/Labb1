@@ -1,23 +1,23 @@
 package com.example.webshop.dao;
 
 import com.example.webshop.model.User;
-import java.sql.SQLException;
 import java.util.List;
+
 public interface UserDao {
-    User findByUsername(String username) throws SQLException;
-    List<String> getRoles(Long userId) throws SQLException;
+    User findByUsername(String username);
+    List<String> getRoles(Long userId);
 
-    List<User> findAll() throws SQLException;
-    User findById(Long id) throws SQLException;
-    Long create(User u) throws SQLException;
+    List<User> findAll();
+    User findById(Long id);
+    Long create(User u);
 
-    void update(User u) throws SQLException;
+    void update(User u);
 
-    void delete(Long id) throws SQLException;
+    void delete(Long id);
 
     // roller som är definierade i systemet (roles-tabellen)
-    List<String> listAllRoles() throws SQLException;
+    List<String> listAllRoles();
 
     // uppdatera user_roles (användarens roller)
-    void setRoles(Long userId, List<String> roles) throws SQLException;
+    void setRoles(Long userId, List<String> roles);
 }

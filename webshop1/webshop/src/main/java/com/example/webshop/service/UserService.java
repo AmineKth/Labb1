@@ -2,6 +2,7 @@ package com.example.webshop.service;
 
 import com.example.webshop.dao.UserDao;
 import com.example.webshop.dao.UserDaoJdbc;
+import com.example.webshop.error.WebshopException;
 import com.example.webshop.model.User;
 import org.mindrot.jbcrypt.BCrypt;
 
@@ -11,20 +12,20 @@ import java.util.List;
 public class UserService {
     private final UserDao userDao = new UserDaoJdbc();
 
-    public List<User> listAll() throws SQLException { return userDao.findAll(); }
+    public List<User> listAll() { return userDao.findAll(); }
 
 
-    public User get(Long id) throws SQLException { return userDao.findById(id); }
+    public User get(Long id) { return userDao.findById(id); }
 
-    public List<String> listAllRoles() throws SQLException { return userDao.listAllRoles(); }
-
-
-    public List<String> getRoles(Long userId) throws SQLException { return userDao.getRoles(userId); }
+    public List<String> listAllRoles() { return userDao.listAllRoles(); }
 
 
-    public Long create(User u, String plainPassword, List<String> roles) throws SQLException {
+    public List<String> getRoles(Long userId) { return userDao.getRoles(userId); }
+
+
+    public Long create(User u, String plainPassword, List<String> roles) {
         if (plainPassword == null || plainPassword.isBlank())
-            throw new SQLException("Lösenord krävs");
+            throw new WebshopException.Validation("Lösenord krävs.");
         String hash = BCrypt.hashpw(plainPassword, BCrypt.gensalt());
         u.setPasswordHash(hash);
         Long id = userDao.create(u);
@@ -33,15 +34,14 @@ public class UserService {
     }
 
 
-    public void update(User u, String newPlainPassword, List<String> roles) throws SQLException {
+    public void update(User u, String newPlainPassword, List<String> roles) {
         if (newPlainPassword != null && !newPlainPassword.isBlank()) {
             String hash = BCrypt.hashpw(newPlainPassword, BCrypt.gensalt());
             u.setPasswordHash(hash);
         }
-        userDao.update(u);          // om passwordHash är null uppdateras inte lösenordet
+        userDao.update(u);
         userDao.setRoles(u.getId(), roles);
     }
 
-
-    public void delete(Long id) throws SQLException { userDao.delete(id); }
+    public void delete(Long id) { userDao.delete(id); }
 }

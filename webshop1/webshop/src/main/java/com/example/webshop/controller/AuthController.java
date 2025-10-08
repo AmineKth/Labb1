@@ -1,5 +1,6 @@
 package com.example.webshop.controller;
 
+import com.example.webshop.error.WebshopException;
 import com.example.webshop.model.User;
 import com.example.webshop.service.AuthService;
 import jakarta.servlet.ServletException;
@@ -57,7 +58,11 @@ public class AuthController extends HttpServlet {
             // if (req.isRequestedSessionIdValid()) { req.changeSessionId(); }
 
             resp.sendRedirect(req.getContextPath() + "/home");
-        } catch (SQLException e) {
+        } catch (WebshopException e) {
+            resp.setStatus(e.status());
+            req.setAttribute("error", e.getMessage());
+            req.getRequestDispatcher("/WEB-INF/views/error.jsp").forward(req, resp);
+        } catch (Exception e) {
             throw new ServletException(e);
         }
     }

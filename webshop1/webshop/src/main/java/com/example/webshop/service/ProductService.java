@@ -12,21 +12,21 @@ public class ProductService {
 
     private final CategoryDao categoryDao = new CategoryDaoJdbc();
 
-    public List<Product> listActive() throws SQLException { return productDao.findAllActive(); }
+    public List<Product> listActive() { return productDao.findAllActive(); }
 
 
-    public Product get(Long id) throws SQLException { return productDao.findById(id); }
+    public Product get(Long id) { return productDao.findById(id); }
 
 
-    public List<Product> listAll() throws SQLException { return productDao.findAll(); }
+    public List<Product> listAll() { return productDao.findAll(); }
 
-    public List<Category> categories() throws SQLException { return categoryDao.findAll(); }
-
-
-    public Long create(Product p) throws SQLException { return productDao.create(p); }
+    public List<Category> categories() { return categoryDao.findAll(); }
 
 
-    public void update(Product p) throws SQLException { productDao.update(p); }
+    public Long create(Product p) { return productDao.create(p); }
 
-    public void delete(Long id) throws SQLException { productDao.delete(id); }
+
+    public void update(Product p) { productDao.update(p); }
+
+    public void delete(Long id) { productDao.delete(id); }
 }

@@ -1,5 +1,6 @@
 package com.example.webshop.controller;
 
+import com.example.webshop.error.WebshopException;
 import com.example.webshop.service.CartService;
 import com.example.webshop.service.OrderService;
 import jakarta.servlet.ServletException;
@@ -20,7 +21,7 @@ public class OrderController extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
-        String path = req.getPathInfo(); // /place
+        String path = req.getPathInfo();
         if ("/place".equals(path)) {
             handlePlace(req, resp);
             return;
@@ -28,16 +29,18 @@ public class OrderController extends HttpServlet {
         resp.sendError(HttpServletResponse.SC_NOT_FOUND);
     }
 
-    private void handlePlace(HttpServletRequest req, HttpServletResponse resp)
-            throws ServletException, IOException {
-        try {
-            Long userId = (Long) req.getSession(true).getAttribute("userId");
-            if (userId == null) {
-                userId = 1L;
-                req.getSession().setAttribute("userId", userId);
-            }
+    private void handlePlace(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        HttpSession session = req.getSession(true);
 
-            List<CartService.CartItem> cart = cartService.getOrCreateCart(req.getSession(true));
+        Long userId = (Long) session.getAttribute("userId");
+        if (userId == null) {
+            session.setAttribute("flash", "Lütfen giriş yapın.");
+            resp.sendRedirect(req.getContextPath() + "/login");
+            return;
+        }
+
+        List<CartService.CartItem> cart = cartService.getOrCreateCart(session);
+        try {
             Long orderId = orderService.placeOrder(userId, cart);
 
             cart.clear();
@@ -45,12 +48,17 @@ public class OrderController extends HttpServlet {
             req.setAttribute("orderId", orderId);
             req.getRequestDispatcher("/WEB-INF/views/order_success.jsp").forward(req, resp);
 
-        } catch (SQLException e) {
-            // Vid fel: återgå till kundvagnssidan
-            req.setAttribute("error", e.getMessage());
+        } catch (WebshopException.Validation ve) {
+            req.setAttribute("error", ve.getMessage());
             req.getRequestDispatcher("/WEB-INF/views/cart.jsp").forward(req, resp);
+
+        } catch (WebshopException e) {
+            resp.setStatus(e.status());
+            req.setAttribute("error", e.getMessage());
+            req.getRequestDispatcher("/WEB-INF/views/error.jsp").forward(req, resp);
+
+        } catch (Exception e) {
+            throw new ServletException(e);
         }
     }
-
-
 }

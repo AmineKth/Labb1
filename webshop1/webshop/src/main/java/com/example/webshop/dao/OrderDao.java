@@ -8,12 +8,12 @@ import java.sql.SQLException;
 import java.util.List;
 
 public interface OrderDao {
-    Long createOrder(Connection tx, Order order) throws SQLException;
-    void addItem(Connection tx, Long orderId, OrderItem item) throws SQLException;
-    void updateStatus(Connection tx, Long orderId, String status) throws SQLException;
+    Long createOrder(Connection tx, Order order);
+    void addItem(Connection tx, Long orderId, OrderItem item);
+    void updateStatus(Connection tx, Long orderId, String status);
 
     //  valfri visning:
-    List<Order> listByUser(Long userId) throws SQLException;
-    List<Order> listByStatus(String status) throws SQLException;
+    List<Order> listByUser(Long userId);
+    List<Order> listByStatus(String status);
 
 }

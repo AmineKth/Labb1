@@ -13,7 +13,7 @@ public class AuthService {
     private final UserDao userDao = new UserDaoJdbc();
 
 
-    public User login(String username, String plainPassword) throws SQLException {
+    public User login(String username, String plainPassword) {
         User u = userDao.findByUsername(username);
         if (u == null || !u.isActive()) return null;
         if (!BCrypt.checkpw(plainPassword, u.getPasswordHash())) return null;
